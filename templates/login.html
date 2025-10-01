@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login</title>
+    <style>
+    body {
+        font-family: Arial, sans-serif;
+        /* Set the background image */
+        background-image: url('https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/f/f562aaf4-5dbb-4603-a32b-6ef6c2230136/dh0w8qv-9d8ee6b2-b41a-4681-ab9b-8a227560dc75.jpg/v1/fill/w_1192,h_670,q_70,strp/the_netflix_login_background__canada__2024___by_logofeveryt_dh0w8qv-pre.jpg?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7ImhlaWdodCI6Ijw9NzIwIiwicGF0aCI6Ii9mL2Y1NjJhYWY0LTVkYmItNDYwMy1hMzJiLTZlZjZjMjIzMDEzNi9kaDB3OHF2LTlkOGVlNmIyLWI0MWEtNDY4MS1hYjliLThhMjI3NTYwZGM3NS5qcGciLCJ3aWR0aCI6Ijw9MTI4MCJ9XV0sImF1ZCI6WyJ1cm46c2VydmljZTppbWFnZS5vcGVyYXRpb25zIl19.FScrpAAFnKqBVKwe2syeiOww6mfH6avq-DRHZ_uFVNw');
+        background-size: cover;      
+        background-position: center;  
+        background-repeat: no-repeat; 
+        color: #fff;
+        margin: 0;
+        padding: 0;
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+    }
+
+        /* Top notification banner */
+        .notification {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background-color: #ff4c00;
+            color: #fff;
+            text-align: center;
+            padding: 12px 0;
+            font-weight: 500;
+            z-index: 1000;
+        }
+
+        .login-container {
+            background-color: #1f1f1f;
+            padding: 40px 30px;
+            border-radius: 12px;
+            width: 400px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.6);
+            transition: transform 0.3s;
+        }
+
+        .login-container:hover {
+            transform: scale(1.02);
+        }
+
+        .login-container h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #ff4c00;
+            font-weight: 600;
+        }
+
+        .login-container form {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .login-container input[type="text"],
+        .login-container input[type="password"] {
+            padding: 12px;
+            margin-bottom: 20px;
+            border: none;
+            border-radius: 6px;
+            outline: none;
+            font-size: 14px;
+            background-color: #2a2a2a;
+            color: #fff;
+            transition: background 0.3s, box-shadow 0.3s;
+        }
+
+        .login-container input:focus {
+            background-color: #333;
+            box-shadow: 0 0 5px #ff4c00;
+        }
+
+        .login-container button {
+            padding: 12px;
+            background-color: #ff4c00;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s, transform 0.2s;
+        }
+
+        .login-container button:hover {
+            background-color: #ff4c00;
+            transform: scale(1.05);
+        }
+
+        .login-container .home-btn {
+            margin-top: 15px;
+            text-align: center;
+        }
+
+        .login-container .home-btn a {
+            color: #ff4c00;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .login-container .signup-msg {
+            margin-top: 15px;
+            text-align: center;
+            font-size: 0.9em;
+            color: #ccc;
+        }
+
+        .login-container .signup-msg a {
+            color: #ff4c00;
+            text-decoration: underline;
+            font-weight: 500;
+        }
+
+        .error {
+            background-color: #ff4c00;
+            color: #fff;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        @media (max-width: 450px) {
+            .login-container {
+                width: 90%;
+                padding: 30px 20px;
+            }
+        }
+
+
+     /* Logo styling */
+    .logo {
+        position: fixed;
+        top: 50px;
+        left: 30px;
+        font-size: 45px;
+        font-weight: bold;
+        color: #ff4c00; 
+        font-family: 'Arial', sans-serif;
+        z-index: 1001; 
+        cursor: default;
+    }   
+    </style>
+</head>
+<body>
+    <!-- Logo -->
+    <div class="logo">Nubflix</div>
+
+    <!-- Notification message at the top -->
+    {% if request.cookies.login_message %}
+    <div class="notification">{{ request.cookies.login_message }}</div>
+    {% endif %}
+
+    <!-- Login box centered -->
+    <div class="login-container">
+        <h2>Login</h2>
+        {% if error %}
+            <div class="error">{{ error }}</div>
+        {% endif %}
+        <form action="/auth/login" method="post">
+            <input type="text" name="email_or_mobile" placeholder="Email or Mobile" required>
+            <input type="password" name="password" placeholder="Password" required>
+            <button type="submit">Login</button>
+        </form>
+        <div class="signup-msg">
+            If you haven't created an account, please <a href="/signup">Signup</a>
+        </div>
+        <div class="home-btn">
+            <a href="/">Home</a>
+        </div>
+    </div>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

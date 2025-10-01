@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Movie Review Website</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #121212;
+            color: #fff;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Header */
+        header {
+            background-color: #1f1f1f;
+            padding: 15px 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        header .logo-home {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 24px;
+            color: #ff4c00;
+        }
+
+        .home-btn {
+            padding: 7px 15px;
+            background-color: #ff4c00;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 20px;
+            transition: 0.2s;
+        }
+
+        .home-btn:hover { background-color: #e03e00; }
+
+        /* Search form */
+        header form {
+            display: flex;
+            flex: 1;
+            max-width: 500px;
+        }
+
+        header input[type="text"] {
+            padding: 8px 12px;
+            border-radius: 20px 0 0 20px;
+            border: none;
+            outline: none;
+            flex: 1;
+        }
+
+        header button {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 0 20px 20px 0;
+            background-color: #ff4c00;
+            color: #fff;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        header button:hover { background-color: #e03e00; }
+
+        /* Auth buttons */
+        .auth-buttons {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .auth-buttons .btn {
+            padding: 7px 15px;
+            background-color: #ff4c00;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 20px;
+            transition: 0.2s;
+        }
+
+        .auth-buttons .btn:hover { background-color: #e03e00; }
+
+        /* Banner Slider */
+        .banner-slider {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        .slides {
+            display: flex;
+            width: 100%;
+            transition: transform 0.5s ease-in-out;
+        }
+
+        .slide {
+            min-width: 100%;
+            height: 400px;
+            position: relative;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .slide h2 {
+            position: absolute;
+            bottom: 20px;
+            left: 30px;
+            font-size: 32px;
+            color: #fff;
+            text-shadow: 2px 2px 8px #000;
+        }
+
+        /* Container */
+        .container {
+            padding: 0 30px 30px 30px;
+        }
+
+        /* Category section */
+        .category {
+            margin-bottom: 40px;
+        }
+
+        .category h2 {
+            margin-bottom: 15px;
+            font-size: 22px;
+            border-bottom: 2px solid #ff4c00;
+            display: inline-block;
+            padding-bottom: 5px;
+        }
+
+        /* Horizontal Scroll Movies */
+        .movies-grid {
+            display: flex;
+            overflow-x: auto;
+            gap: 15px;
+            padding-bottom: 10px;
+        }
+
+        .movies-grid::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .movies-grid::-webkit-scrollbar-thumb {
+            background-color: #ff4c00;
+            border-radius: 3px;
+        }
+
+        .movie-card {
+            width: 180px;
+            background-color: #1f1f1f;
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.2s;
+            flex: 0 0 auto;
+        }
+
+        .movie-card:hover { transform: scale(1.05); }
+
+        .movie-card img { width: 100%; display: block; }
+
+        .movie-info {
+            padding: 10px;
+        }
+
+        .movie-title {
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .movie-year { font-size: 12px; color: #aaa; }
+
+        /* Banner Navigation Buttons */
+        .banner-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 30px;
+            color: #fff;
+            background: rgba(0,0,0,0.5);
+            border: none;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+
+        .prev { left: 20px; }
+        .next { right: 20px; }
+    </style>
+</head>
+<body>
+    <header>
+    <div class="logo-home">
+        <h1>Movie review</h1>
+        <a href="/" class="home-btn">Home</a>
+    </div>
+
+    <form action="/search" method="get">
+        <input type="text" name="query" placeholder="Enter a movie name" required>
+        <button type="submit">Search</button>
+    </form>
+
+    <div class="auth-buttons">
+        {% if user_logged_in %}
+            <a href="/logout" class="btn">Logout</a>
+        {% else %}
+            <a href="/login" class="btn">Login</a>
+            <a href="/signup" class="btn">Signup</a>
+        {% endif %}
+    </div>
+</header>
+
+
+    <!-- Banner Slider -->
+    <div class="banner-slider">
+        <div class="slides">
+            {% for movie in all_movies['Popular'][:5] %}
+                <div class="slide" style="background-image: url('https://image.tmdb.org/t/p/original{{ movie.backdrop_path }}')">
+                    <h2>{{ movie.title }}</h2>
+                </div>
+            {% endfor %}
+        </div>
+        <button class="banner-btn prev">&#10094;</button>
+        <button class="banner-btn next">&#10095;</button>
+    </div>
+
+    <!-- Categories -->
+    <div class="container">
+        {% for category, movies in all_movies.items() %}
+            <div class="category">
+                <h2>{{ category }}</h2>
+                <div class="movies-grid">
+                    {% for movie in movies %}
+                        <a href="/movie/{{ movie.id }}">
+                            <div class="movie-card">
+                                {% if movie.poster_path %}
+                                    <img src="https://image.tmdb.org/t/p/w300{{ movie.poster_path }}" alt="{{ movie.title }}">
+                                {% else %}
+                                    <img src="/static/no-image.png" alt="No Image">
+                                {% endif %}
+                                <div class="movie-info">
+                                    <div class="movie-title">{{ movie.title[:20] }}{% if movie.title|length > 20 %}...{% endif %}</div>
+                                    <div class="movie-year">{{ movie.release_date[:4] if movie.release_date else 'N/A' }}</div>
+                                </div>
+                            </div>
+                        </a>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <script>
+        // Banner Slider JS
+        const slides = document.querySelector('.slides');
+        const slideCount = document.querySelectorAll('.slide').length;
+        let index = 0;
+
+        document.querySelector('.next').addEventListener('click', () => {
+            index = (index + 1) % slideCount;
+            slides.style.transform = `translateX(-${index * 100}%)`;
+        });
+
+        document.querySelector('.prev').addEventListener('click', () => {
+            index = (index - 1 + slideCount) % slideCount;
+            slides.style.transform = `translateX(-${index * 100}%)`;
+        });
+
+        // Auto-slide every 5 seconds
+        setInterval(() => {
+            index = (index + 1) % slideCount;
+            slides.style.transform = `translateX(-${index * 100}%)`;
+        }, 5000);
+    </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ movie.title }}</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #121212;
+            color: #fff;
+            margin: 0;
+            padding: 0;
+        }
+        header {
+            background-color: #1f1f1f;
+            padding: 15px 30px;
+        }
+        header h1 {
+            margin: 0;
+            font-size: 24px;
+            color: #ff4c00;
+        }
+        .container {
+            padding: 20px;
+        }
+        h2 {
+            border-bottom: 2px solid #ff4c00;
+            display: inline-block;
+            padding-bottom: 5px;
+            margin-top: 30px;
+        }
+        .overview {
+            margin-top: 15px;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+        .stars {
+            color: gold;
+            font-size: 18px;
+        }
+        .images-grid, .cast-grid, .trailers-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 10px;
+        }
+        .images-grid img, .cast-grid img {
+            width: 200px;
+            border-radius: 8px;
+        }
+        .movie-card {
+            width: 300px;
+            margin-bottom: 20px;
+        }
+        iframe {
+            border-radius: 8px;
+        }
+        .reviews {
+            margin-top: 20px;
+        }
+        .review-card {
+            border: 1px solid #333;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+        }
+        .review-card p {
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+<header>
+    <h1>{{ movie.title }}</h1>
+</header>
+<div class="container">
+
+    <!-- Movie Overview -->
+    <div class="overview">
+        <p>{{ movie.overview }}</p>
+        <h2>Rating</h2>
+        <p class="stars">
+            {% set stars = (movie.vote_average / 2) | int %}
+            {% for i in range(stars) %}★{% endfor %}
+            {% for i in range(5 - stars) %}☆{% endfor %}
+            ({{ movie.vote_average }}/10)
+        </p>
+    </div>
+
+    <!-- Trailers -->
+    {% if movie.videos.results %}
+        <h2>Trailers</h2>
+        <div class="trailers-grid">
+            {% for video in movie.videos.results if video.site == "YouTube" %}
+                <iframe width="300" height="170" src="https://www.youtube.com/embed/{{ video.key }}" frameborder="0" allowfullscreen></iframe>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- Images / Posters -->
+    {% if movie.images.backdrops %}
+        <h2>Images</h2>
+        <div class="images-grid">
+            {% for img in movie.images.backdrops[:6] %}
+                <img src="https://image.tmdb.org/t/p/w300{{ img.file_path }}" alt="Backdrop">
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- Cast -->
+    {% if movie.credits.cast %}
+        <h2>Cast</h2>
+        <div class="cast-grid">
+            {% for cast in movie.credits.cast[:8] %}
+                <div class="movie-card">
+                    {% if cast.profile_path %}
+                        <img src="https://image.tmdb.org/t/p/w200{{ cast.profile_path }}" alt="{{ cast.name }}">
+                    {% else %}
+                        <img src="/static/no-image.png" alt="No Image">
+                    {% endif %}
+                    <p>{{ cast.name }} as {{ cast.character }}</p>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- User Reviews -->
+    <h2>User Reviews</h2>
+    <div class="reviews">
+        {% if movie.reviews.results %}
+            {% for review in movie.reviews.results %}
+                <div class="review-card">
+                    <p><strong>{{ review.author }}:</strong></p>
+                    <p>{{ review.content }}</p>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p>No reviews yet.</p>
+        {% endif %}
+    </div>
+    
+</div>
+</body>
+</html>
+
+       
